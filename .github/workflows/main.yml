@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,8 +29,18 @@ jobs:
           touch .env.example
           [ -f debug.keystore ] || keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           gradle assembleDebug
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          name: app-debug-apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE=$(find . -path "*/app/build/outputs/apk/debug/app-debug.apk" | head -n 1)
+          gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" "$APK_FILE" \
+            --target "$GITHUB_SHA" \
+            --title "Debug APK Build #${GITHUB_RUN_NUMBER}" \
+            --latest \
+            --notes "Automatic Debug APK build #${GITHUB_RUN_NUMBER}"
