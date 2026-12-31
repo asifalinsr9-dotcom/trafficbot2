@@ -293,11 +293,10 @@ enum class TrafficSource(
             return when {
                 roll < 45 -> GOOGLE_SEARCH
                 roll < 60 -> BING_SEARCH
-                roll < 75 -> PINTEREST
-                roll < 85 -> FACEBOOK
-                roll < 90 -> YOUTUBE
-                roll < 95 -> REFERRAL
-                else -> DIRECT
+                roll < 78 -> PINTEREST
+                roll < 88 -> FACEBOOK
+                roll < 94 -> YOUTUBE
+                else -> REFERRAL
             }
         }
         if (this != MIX) return this
